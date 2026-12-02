@@ -735,6 +735,11 @@ body{background:#fff}.container{max-width:1160px;padding-left:24px;padding-right
         }
       }
       $$('.pill-group input[type="radio"]').forEach(r=>r.addEventListener('change',()=>{toggleConditional();updateCalls();}));
+      const params = new URLSearchParams(location.search);
+      const requestedCoverage = params.get('coverage');
+      if (requestedCoverage === 'home' || requestedCoverage === 'bundle') {
+        document.getElementById('cov_' + requestedCoverage).checked = true;
+      }
       toggleConditional();
 
       // Input helpers
@@ -751,7 +756,6 @@ body{background:#fff}.container{max-width:1160px;padding-left:24px;padding-right
       }
 
       // UTM capture
-      const params = new URLSearchParams(location.search);
       ['utm_source','utm_medium','utm_campaign','utm_term','utm_content','gclid']
         .forEach(k=>{
           const el = document.getElementById(k);
