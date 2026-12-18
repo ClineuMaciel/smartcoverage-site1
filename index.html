@@ -312,6 +312,16 @@ body{background:#fff}.container{max-width:1160px;padding-left:24px;padding-right
 
     #formError:not(:empty){font-size:16px;line-height:1.6;font-weight:600;padding:16px;border:1px solid currentColor;border-radius:10px;background:#fff;margin-top:18px;overflow-wrap:anywhere}
     #formError.success{color:#12683d;background:#edf9f1}
+    /* Voluntary sharing: no contact access or third-party scripts. */
+    .snr-share{padding:24px 0;background:#eef3ff;border-top:1px solid #d8dfec}
+    .snr-share h2{font-size:20px;margin:0 0 6px}
+    .snr-share p{margin:0 0 12px;color:var(--muted)}
+    .snr-share-actions{display:flex;flex-wrap:wrap;gap:8px}
+    .snr-share-actions a,.snr-share-actions button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 15px;border:1px solid #acbbd8;border-radius:9px;background:#fff;color:#1c2e4a;font:inherit;font-weight:650;text-decoration:none;cursor:pointer}
+    .snr-share-actions a:hover,.snr-share-actions button:hover{background:#e0e9ff}
+    .snr-share-actions a:focus-visible,.snr-share-actions button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+    .snr-share-actions [hidden]{display:none}
+    #snr-share-status{min-height:1.5em;margin:8px 0 0;font-size:13px}
   </style>
 
   <!-- Structured data: WebSite -->
@@ -569,6 +579,22 @@ body{background:#fff}.container{max-width:1160px;padding-left:24px;padding-right
 <details><summary>How can I opt out of sharing my information?</summary><div>Use the Do Not Sell/Share link in the footer. Requests matching our opt-out list are flagged and withheld from buyer delivery.</div></details>
 </div></section></div></details></section>
   </main>
+
+  <section class="snr-share" aria-labelledby="snr-share-title">
+    <div class="container">
+      <h2 id="snr-share-title">Share SearchNRate</h2>
+      <p>Know someone shopping for insurance? Share this page with friends or family.</p>
+      <div class="snr-share-actions">
+        <button type="button" id="snr-native-share" hidden>Share</button>
+        <a id="snr-sms-share" href="sms:?body=Explore%20auto%20and%20home%20insurance%20options%20with%20SearchNRate%3A%20https%3A%2F%2Fsearchnrate.com%2F%3Futm_source%3Dsms%26utm_medium%3Dreferral%26utm_campaign%3Dshare">Text message</a>
+        <a href="https://wa.me/?text=Explore%20auto%20and%20home%20insurance%20options%20with%20SearchNRate%3A%20https%3A%2F%2Fsearchnrate.com%2F%3Futm_source%3Dwhatsapp%26utm_medium%3Dreferral%26utm_campaign%3Dshare" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fsearchnrate.com%2F%3Futm_source%3Dfacebook%26utm_medium%3Dreferral%26utm_campaign%3Dshare" target="_blank" rel="noopener noreferrer">Facebook</a>
+        <a href="mailto:?subject=SearchNRate%20insurance%20options&amp;body=Explore%20auto%20and%20home%20insurance%20options%20with%20SearchNRate%3A%20https%3A%2F%2Fsearchnrate.com%2F%3Futm_source%3Demail%26utm_medium%3Dreferral%26utm_campaign%3Dshare">Email</a>
+        <button type="button" id="snr-copy-share" hidden>Copy link</button>
+      </div>
+      <p role="status" aria-live="polite" id="snr-share-status"></p>
+    </div>
+  </section>
 
   <footer class="site-footer">
     <div class="container footer-grid">
@@ -979,6 +1005,32 @@ body{background:#fff}.container{max-width:1160px;padding-left:24px;padding-right
       bindModal('#openTerms,#openTermsInline,#openTermsFooter','Terms of Service', termsHTML);
       bindModal('#openConsentRules','Consent rules', '<p>Read the disclosure beside the checkbox. Any named buyer and the exact disclosure are saved with your request. Calling a buyer directly does not grant marketing consent.</p>');
 
+    })();
+  </script>
+  <script>
+    (function(){
+      const copy=document.getElementById('snr-copy-share');
+      const native=document.getElementById('snr-native-share');
+      const sms=document.getElementById('snr-sms-share');
+      const status=document.getElementById('snr-share-status');
+      const link=(source)=>'https://searchnrate.com/?utm_source='+source+'&utm_medium=referral&utm_campaign=share';
+      if(/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){
+        sms.setAttribute('href','sms:&body='+encodeURIComponent('Explore auto and home insurance options with SearchNRate: '+link('sms')));
+      }
+      if(navigator.clipboard&&window.isSecureContext){
+        copy.hidden=false;
+        copy.addEventListener('click',async()=>{
+          try{await navigator.clipboard.writeText(link('copy_link'));status.textContent='Link copied. You can paste it into a message.';}
+          catch(e){status.textContent='Could not copy automatically. Select the link: '+link('copy_link');}
+        });
+      }
+      if(typeof navigator.share==='function'){
+        native.hidden=false;
+        native.addEventListener('click',async()=>{
+          try{await navigator.share({title:'SearchNRate',text:'Explore auto and home insurance options.',url:link('native_share')});status.textContent='Sharing menu completed.';}
+          catch(e){if(e.name!=='AbortError')status.textContent='Sharing is unavailable. Try a sharing button or Copy link.';}
+        });
+      }
     })();
   </script>
 </body>
